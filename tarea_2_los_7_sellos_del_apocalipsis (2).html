@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarea #2 - Los 7 Sellos del Apocalipsis</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Montserrat:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #f3f4f6;
+        }
+        
+        .serif-title {
+            font-family: 'Cinzel', serif;
+        }
+
+        /* Estilos Pro para campos de texto interactivos */
+        textarea {
+            resize: vertical;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: #d97706;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+            background-color: #ffffff;
+        }
+
+        /* Estilos específicos para la impresión */
+        @media print {
+            body {
+                background-color: #ffffff;
+                color: #000000;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #welcome-screen {
+                display: none !important;
+            }
+            .print-page {
+                display: flex !important;
+                page-break-after: always;
+                break-after: page;
+                border: none !important;
+                box-shadow: none !important;
+                background: white !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                height: 100vh;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+            }
+            .print-container {
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen flex flex-col justify-between text-slate-800 relative">
+
+    <!-- Menú Superior Interactivo (No se imprime) -->
+    <header class="bg-slate-900 text-white shadow-md no-print sticky top-0 z-50 no-screenshot">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <svg class="w-8 h-8 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                </svg>
+                <span class="font-bold text-base sm:text-lg tracking-wider serif-title">APOCALIPSIS MÓDULO II</span>
+            </div>
+            <div class="flex items-center space-x-2 mt-2 sm:mt-0">
+                <button onclick="compartirApp()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-lg transition duration-200 shadow flex items-center space-x-2 text-xs">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
+                    <span class="hidden sm:inline">Compartir App a Alumnos</span>
+                    <span class="sm:hidden">Compartir</span>
+                </button>
+                <button onclick="window.print()" class="bg-amber-600 hover:bg-amber-700 text-white font-semibold px-4 py-2 rounded-lg transition duration-200 shadow flex items-center space-x-2 text-xs">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                    </svg>
+                    <span>Imprimir Todo (7 Págs)</span>
+                </button>
+            </div>
+        </div>
+        <!-- Selector de Estudiante/Pestañas para visualización rápida -->
+        <div class="bg-slate-800 border-t border-slate-700 py-2 overflow-x-auto">
+            <div class="max-w-6xl mx-auto px-4 flex space-x-2 justify-start md:justify-center min-w-max">
+                <button onclick="filterPage(1)" class="tab-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 transition">Sello 1 - Santa</button>
+                <button onclick="filterPage(2)" class="tab-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 transition">Sello 2 - Ámbar</button>
+                <button onclick="filterPage(3)" class="tab-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 transition">Sello 3 - Dania</button>
+                <button onclick="filterPage(4)" class="tab-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 transition">Sello 4 - Heriberto</button>
+                <button onclick="filterPage(5)" class="tab-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 transition">Sello 5 - Josmarie</button>
+                <button onclick="filterPage(6)" class="tab-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 transition">Sello 6 - Mariana</button>
+                <button onclick="filterPage(7)" class="tab-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 transition">Sello 7 - Eilianie</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal de Hojas de Trabajo -->
+    <main class="flex-grow max-w-4xl mx-auto p-4 md:p-8 print-container w-full">
+
+        <!-- PANTALLA DE INICIO (Se muestra al entrar) -->
+        <section id="welcome-screen" class="bg-white shadow-xl rounded-2xl border border-slate-200 p-8 md:p-12 mb-12 flex flex-col items-center justify-center text-center min-h-[60vh]">
+            <span class="text-6xl mb-6">👋</span>
+            <h2 class="serif-title text-2xl sm:text-4xl font-bold text-slate-900 mb-3">¡Bienvenidos a la Tarea #2!</h2>
+            <p class="text-sm sm:text-base text-slate-600 max-w-md mb-8">Para comenzar con tu asignación sobre Los 7 Sellos, por favor selecciona tu nombre en el menú de la parte de arriba.</p>
+            <div class="animate-bounce bg-amber-100 text-amber-600 p-3 rounded-full shadow-inner">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path></svg>
+            </div>
+        </section>
+
+        <!-- ================= PÁGINA 1: PRIMER SELLO (SANTA) ================= -->
+        <section id="page-1" class="print-page bg-white shadow-xl rounded-2xl border border-slate-200 p-6 sm:p-12 mb-12 relative flex flex-col justify-between min-h-[1050px]">
+            <div>
+                <!-- Encabezado -->
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-36 h-36 rounded-full border-4 border-slate-300 shadow-inner overflow-hidden mb-4 bg-slate-100 flex items-center justify-center relative">
+                        <svg class="w-full h-full p-4 text-slate-700" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="50" cy="50" r="45" stroke="#d97706" stroke-width="1.5"/>
+                            <rect x="30" y="25" width="40" height="50" rx="3" fill="#fef3c7" stroke="#92400e" stroke-width="2"/>
+                            <circle cx="50" cy="72" r="6" fill="#dc2626"/>
+                            <rect x="48" y="72" width="4" height="12" fill="#dc2626"/>
+                            <line x1="38" y1="35" x2="62" y2="35" stroke="#78350f" stroke-width="1.5"/>
+                            <line x1="38" y1="43" x2="62" y2="43" stroke="#78350f" stroke-width="1.5"/>
+                            <line x1="38" y1="51" x2="55" y2="51" stroke="#78350f" stroke-width="1.5"/>
+                            <path d="M40 20 L45 14 L50 20 L55 14 L60 20 Z" fill="#d97706"/>
+                        </svg>
+                        <div class="absolute bottom-2 bg-amber-600 text-white font-bold text-xs px-2.5 py-0.5 rounded-full shadow">SELLO I</div>
+                    </div>
+                    <h1 class="serif-title text-2xl sm:text-3xl font-black text-slate-900 tracking-wider">LOS 7 SELLOS</h1>
+                    <h2 class="serif-title text-lg sm:text-xl font-bold text-amber-700 tracking-widest mt-1">DEL APOCALIPSIS</h2>
+                    <p class="text-xs font-semibold text-slate-500 mt-2 tracking-wide">HNO. RAMÓN LUIS LÓPEZ</p>
+                    <div class="mt-3 bg-amber-50 border border-amber-200 rounded-lg px-6 py-1 text-center">
+                        <span class="text-[10px] font-bold text-amber-900 tracking-wider">TAREA #2 (VALOR 50 PUNTOS)</span>
+                    </div>
+                    <p class="text-[10px] font-medium text-slate-500 mt-1">FECHA: LUNES 1 DE JUNIO DE 2026</p>
+                </div>
+
+                <!-- Instrucciones -->
+                <div class="mt-6 bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-700">
+                    <h3 class="font-bold text-slate-900 mb-1 flex items-center">📌 INSTRUCCIONES</h3>
+                    <ul class="list-disc list-inside space-y-1 text-slate-600">
+                        <li>Contesta de forma explicativa tu sello asignado en los recuadros blancos.</li>
+                        <li>Al terminar, presiona "ENVIAR MIS RESPUESTAS" para mandarlo directo al Profesor.</li>
+                    </ul>
+                </div>
+
+                <!-- Cuestionario Interactivo -->
+                <div class="mt-8">
+                    <div class="border-b-2 border-amber-500 pb-2 mb-4 flex justify-between items-end">
+                        <h4 id="sello1-title" class="serif-title text-sm sm:text-base font-bold text-slate-900 tracking-wide">PRIMER SELLO: EL CABALLO BLANCO <span class="text-xs font-normal text-slate-500 block sm:inline sm:ml-2">(Apoc 6:1-2)</span></h4>
+                    </div>
+
+                    <div class="space-y-5 text-sm">
+                        <div>
+                            <label id="sello1-q1" class="block font-semibold text-slate-800 mb-1.5">1. ¿Qué características y elementos (color del caballo, objetos del jinete) se describen al abrirse el primer sello?</label>
+                            <textarea id="sello1-a1" class="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-700 focus:outline-none transition shadow-sm" rows="3" placeholder="Escribe tu respuesta explicativa aquí..."></textarea>
+                        </div>
+                        <div>
+                            <label id="sello1-q2" class="block font-semibold text-slate-800 mb-1.5">2. Explica con tus palabras qué significa que el jinete salga "venciendo y para vencer".</label>
+                            <textarea id="sello1-a2" class="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-700 focus:outline-none transition shadow-sm" rows="3" placeholder="Escribe tu respuesta explicativa aquí..."></textarea>
+                        </div>
+                        <div>
+                            <label id="sello1-q3" class="block font-semibold text-slate-800 mb-1.5">3. ¿Qué representa la corona que le es dada a este primer jinete en el contexto profético?</label>
+                            <textarea id="sello1-a3" class="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-700 focus:outline-none transition shadow-sm" rows="3" placeholder="Escribe tu respuesta explicativa aquí..."></textarea>
+                        </div>
+                        <div>
+                            <label id="sello1-q4" class="block font-semibold text-slate-800 mb-1.5">4. ¿Cuál es la diferencia o relación entre este jinete y Jesucristo (quien monta caballo blanco en Apocalipsis 19)?</label>
+                            <textarea id="sello1-a4" class="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-700 focus:outline-none transition shadow-sm" rows="3" placeholder="Escribe tu respuesta explicativa aquí..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel de Envío Interactivo -->
+            <div class="no-screenshot mt-6 p-5 bg-slate-900 rounded-xl text-white shadow-xl border border-slate-700 text-center">
+                <h5 class="text-sm font-bold uppercase tracking-wider text-amber-400 mb-1">🚀 Envía tu Tarea al Profesor</h5>
+                <p class="text-xs text-slate-300 mb-4">Asegúrate de llenar todas las respuestas y presiona enviar.</p>
+                <button onclick="procesarEnvio(1, 'Santa')" class="w-full bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-bold py-3.5 px-4 rounded-xl text-sm transition shadow-lg flex justify-center items-center space-x-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                    <span>ENVIAR MIS RESPUESTAS</span>
+                </button>
+            </div>
+
+            <div class="mt-8 pt-4 border-t border-slate-200 flex items-center justify-between">
+                <div><p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Estudiante Asignado</p><p class="text-lg font-extrabold text-slate-950 tracking-wider serif-title">Santa</p></div>
+                <div class="text-[10px] text-slate-400 italic">Página 1 de 7</div>
+            </div>
+        </section>
+
+        <!-- ================= PÁGINA 2: SEGUNDO SELLO (ÁMBAR) ================= -->
+        <section id="page-2" class="print-page bg-white shadow-xl rounded-2xl border border-slate-200 p-6 sm:p-12 mb-12 relative flex flex-col justify-between min-h-[1050px]">
+            <div>
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-36 h-36 rounded-full border-4 border-slate-300 shadow-inner overflow-hidden mb-4 bg-slate-100 flex items-center justify-center relative">
+                        <svg class="w-full h-full p-4 text-slate-700" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="50" cy="50" r="45" stroke="#d97706" stroke-width="1.5"/><rect x="30" y="25" width="40" height="50" rx="3" fill="#fef3c7" stroke="#92400e" stroke-width="2"/><circle cx="50" cy="72" r="6" fill="#dc2626"/><path d="M50 14 L50 24 M46 17 L54 17" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/><line x1="38" y1="35" x2="62" y2="35" stroke="#78350f" stroke-width="1.5"/><line x1="38" y1="43" x2="62" y2="43" stroke="#78350f" stroke-width="1.5"/><line x1="38" y1="51" x2="55" y2="51" stroke="#78350f" stroke-width="1.5"/>
+                        </svg>
+                        <div class="absolute bottom-2 bg-amber-600 text-white font-bold text-xs px-2.5 py-0.5 rounded-full shadow">SELLO II</div>
+                    </div>
+                    <h1 class="serif-title text-2xl sm:text-3xl font-black text-slate-900 tracking-wider">LOS 7 SELLOS</h1>
+                    <h2 class="serif-title text-lg sm:text-xl font-bold text-amber-700 tracking-widest mt-1">DEL APOCALIPSIS</h2>
+                    <p class="text-xs font-semibold text-slate-500 mt-2 tracking-wide">HNO. RAMÓN LUIS LÓPEZ</p>
+                    <div class="mt-3 bg-amber-50 border border-amber-200 rounded-lg px-6 py-1 text-center"><span class="text-[10px] font-bold text-amber-900 tracking-wider">TAREA #2 (VALOR 50 PUNTOS)</span></div>
+                </div>
+
+                <div class="mt-6 bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-700">
+                    <h3 class="font-bold text-slate-900 mb-1 flex items-center">📌 INSTRUCCIONES</h3>
+                    <ul class="list-disc list-inside space-y-1 text-slate-600">
+                        <li>Contesta de forma explicativa tu sello asignado en los recuadros blancos.</li>
+                        <li>Al terminar, presiona "ENVIAR MIS RESPUESTAS" para mandarlo directo al Profesor.</li>
+                    </ul>
+                </div>
+
+                <div class="mt-8">
+                    <div class="border-b-2 border-amber-500 pb-2 mb-4 flex justify-between items-end">
+                        <h4 id="sello2-title" class="serif-title text-sm sm:text-base font-bold text-slate-900 tracking-wide">SEGUNDO SELLO: EL CABALLO BERMEJO <span class="text-xs font-normal text-slate-500 block sm:inline sm:ml-2">(Apoc 6:3-4)</span></h4>
+                    </div>
+
+                    <div class="space-y-5 text-sm">
+                        <div>
+                            <label id="sello2-q1" class="block font-semibold text-slate-800 mb-1.5">1. ¿Qué se le concede al jinete del caballo bermejo y qué sostiene en sus manos al revelarse este sello?</label>
+                            <textarea id="sello2-a1" class="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-700 focus:outline-none transition shadow-sm" rows="3" placeholder="Escribe tu respuesta explicativa aquí..."></textarea>
+                        </div>
+                        <div>
+                            <label id="sello2-q2" class="block font-semibold text-slate-800 mb-1.5">2. Explica qué representa el color "bermejo" (rojo encendido) en el contexto de los juicios divinos.</label>
+                            <textarea id="sello2-a2" class="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-700 focus:outline-none transition shadow-sm" rows="3" placeholder="Escribe tu respuesta explicativa aquí..."></textarea>
+                        </div>
+                        <div>
+                            <label id="sello2-q3" class="block font-semibold text-slate-800 mb-1.5">3. ¿Qué significa simbólicamente la frase de que se le otorgó el poder de "quitar de la tierra la paz"?</label>
+                            <textarea id="sello2-a3" class="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-700 focus:outline-none transition shadow-sm" rows="3" placeholder="Escribe tu respuesta explicativa aquí..."></textarea>
+                        </div>
+                        <div>
+                            <label id="sello2-q4" class="block font-semibold text-slate-800 mb-1.5">4. ¿Cómo crees que el ambiente de conflicto civil y guerra global afecta la propagación del mensaje?</label>
+                            <textarea id="sello2-a4" class="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-700 focus:outline-none transition shadow-sm" rows="3" placeholder="Escribe tu respuesta explicativa aquí..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel de Envío Interactivo -->
+            <div class="no-screenshot mt-6 p-5 bg-slate-900 rounded-xl text-white shadow-xl border border-slate-700 text-center">
+                <h5 class="text-sm font-bold uppercase tracking-wider text-amber-400 mb-1">🚀 Envía tu Tarea al Profesor</h5>
+                <p class="text-xs text-slate-300 mb-4">Asegúrate de llenar todas las respuestas y presiona enviar.</p>
+                <button onclick="procesarEnvio(2, 'Ámbar')" class="w-full bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-bold py-3.5 px-4 rounded-xl text-sm transition shadow-lg flex justify-center items-center space-x-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                    <span>ENVIAR MIS RESPUESTAS</span>
+                </button>
+            </div>
+
+            <div class="mt-8 pt-4 border-t border-slate-200 flex items-center justify-between">
+                <div><p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Estudiante Asignado</p><p class="text-lg font-extrabold text-slate-950 tracking-wider serif-title">Ámbar</p></div>
+                <div class="text-[10px] text-slate-400 italic">Página 2 de 7</div>
+            </div>
+        </section>
+
+        <!-- ================= PÁGINA 3: TERCER SELLO (DANIA) ================= -->
+        <section id="page-3" class="print-page bg-white shadow-xl rounded-2xl border border-slate-200 p-6 sm:p-12 mb-12 relative flex flex-col justify-between min-h-[1050px]">
+            <div>
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-36 h-36 rounded-full border-4 border-slate-300 shadow-inner overflow-hidden mb-4 bg-slate-100 flex items-center justify-center relative">
+                        <svg class="w-full h-full p-4 text-slate-700" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="50" cy="50" r="45" stroke="#d97706" stroke-width="1.5"/><rect x="30" y="25" width="40" height="50" rx="3" fill="#fef3c7" stroke="#92400e" stroke-width="2"/><circle cx="50" cy="72" r="6" fill="#dc2626"/><path d="M50 14 L50 24 M38 20 L62 20 M42 20 L42 24 M58 20 L58 24" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/><line x1="38" y1="35" x2="62" y2="35" stroke="#78350f" stroke-width="1.5"/><line x1="38" y1="43" x2="62" y2="43" stroke="#78350f" stroke-width="1.5"/><line x1="38" y1="51" x2="55" y2="51" stroke="#78350f" stroke-width="1.5"/>
+                        </svg>
+                        <div class="absolute bottom-2 bg-amber-600 text-white font-bold text-xs px-2.5 py-0.5 rounded-full shadow">SELLO III</div>
+                    </div>
+                    <h1 class="serif-title text-2xl sm:text-3xl font-black text-slate-900 tracking-wider">LOS 7 SELLOS</h1>
+                    <h2 class="serif-title text-lg sm:text-xl font-bold text-amber-700 tracking-widest mt-1">DEL APOCALIPSIS</h2>
+                    <p class="text-xs font-semibold text-slate-500 mt-2 tracking-wide">HNO. RAMÓN LUIS LÓPEZ</p>
+                    <div class="mt-3 bg-amber-50 border border-amber-200 rounded-lg px-6 py-1 text-center"><span class="text-[10px] font-bold text-amber-900 tracking-wider">TAREA #2 (VALOR 50 PUNTOS)</span></div>
+                </div>
+
+                <div class="mt-6 bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-700">
+                    <h3 class="font-bold text-slate-900 mb-1 flex items-center">📌 INSTRUCCIONES</h3>
+                    <ul class="list-disc list-inside space-y-1 text-slate-600">
+                        <li>Contesta de forma explicativa tu sello asignado en los recuadros blancos.</li>
+                        <li>Al terminar, presiona "ENVIAR MIS RESPUESTAS" para mandarlo directo al Profesor.</li>
+                    </ul>
+                </div>
+
+                <div class="mt-8">
+                    <div class="border-b-2 border-amber-500 pb-2 mb-4 flex justify-between items-end">
+                        <h4 id="sello3-title" class="serif-title text-sm sm:text-base font-bold text-slate-900 tracking-wide">TERCER SELLO: EL CABALLO NEGRO <span class="text-xs font-normal text-slate-500 block sm:inline sm:ml-2">(Apoc 6:5-6)</span></h4>
+                    </div>
+
+                    <div class="space-y-5 text-sm">
+                        <div>
+                            <label id="sello3-q1" class="block font-semibold text-slate-800 mb-1.5">1. ¿Qué objeto sostiene en su mano el jinete del caballo negro y qué representa este símbolo?</label>
+                            <textarea id="sello3-a1" class="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-700 focus:outline-none transition shadow-sm" rows="3" placeholder="Escribe tu respuesta explicativa aquí..."></textarea>
+                        </div>
+                        <div>
+                            <label id="sello3-q2" class="block font-semibold text-slate-800 mb-1.5">2. Explica la proclamación: "Dos libras de trigo por un denario...". ¿Qué situación económica ilustra?</label>
+                            <textarea id="sello3-a2" class="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-700 focus:outline-none transition shadow-sm" rows="3" placeholder="Escribe tu respuesta explicativa aquí..."></textarea>
+                        </div>
+                        <div>
+                            <label id="sello3-q3" class="block font-semibold text-slate-800 mb-1.5">3. ¿Qué instrucción se da respecto al "aceite y al vino", y cuál crees que es su significado?</label>
+                            <textarea id="sello3-a3" class="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-700 focus:outline-none transition shadow-sm" rows="3" placeholder="Escribe tu respuesta explicativa aquí..."></textarea>
+                        </div>
+                        <div>
+                            <label id="sello3-q4" class="block font-semibold text-slate-800 mb-1.5">4. ¿De qué manera la escasez física se puede relacionar con una escasez de la palabra?</label>
+                            <textarea id="sello3-a4" class="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-700 focus:outline-none transition shadow-sm" rows="3" placeholder="Escribe tu respuesta explicativa aquí..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel de Envío Interactivo -->
+            <div class="no-screenshot mt-6 p-5 bg-slate-900 rounded-xl text-white shadow-xl border border-slate-700 text-center">
+                <h5 class="text-sm font-bold uppercase tracking-wider text-amber-400 mb-1">🚀 Envía tu Tarea al Profesor</h5>
+                <p class="text-xs text-slate-300 mb-4">Asegúrate de llenar todas las respuestas y presiona enviar.</p>
+                <button onclick="procesarEnvio(3, 'Dania')" class="w-full bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-bold py-3.5 px-4 rounded-xl text-sm transition shadow-lg flex justify-center items-center space-x-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                    <span>ENVIAR MIS RESPUESTAS</span>
+                </button>
+            </div>
+
+            <div class="mt-8 pt-4 border-t border-slate-200 flex items-center justify-between">
+                <div><p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Estudiante Asignado</p><p class="text-lg font-extrabold text-slate-950 tracking-wider serif-title">Dania</p></div>
+                <div class="text-[10px] text-slate-400 italic">Página 3 de 7</div>
+            </div>
+        </section>
+
+        <!-- ================= PÁGINA 4: CUARTO SELLO (HERIBERTO) ================= -->
+        <section id="page-4" class="print-page bg-white shadow-xl rounded-2xl border border-slate-200 p-6 sm:p-12 mb-12 relative flex flex-col justify-between min-h-[1050px]">
+            <div>
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-36 h-36 rounded-full border-4 border-slate-300 shadow-inner overflow-hidden mb-4 bg-slate-100 flex items-center justify-center relative">
+                        <svg class="w-full h-full p-4 text-slate-700" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="50" cy="50" r="45" stroke="#d97706" stroke-width="1.5"/><rect x="30" y="25" width="40" height="50" rx="3" fill="#fef3c7" stroke="#92400e" stroke-width="2"/><circle cx="50" cy="72" r="6" fill="#dc2626"/><circle cx="50" cy="18" r="5" fill="#1e293b"/><rect x="47" y="21" width="6" height="4" fill="#1e293b"/><line x1="45" y1="24" x2="55" y2="24" stroke="#1e293b" stroke-width="1.5"/><line x1="38" y1="35" x2="62" y2="35" stroke="#78350f" stroke-width="1.5"/><line x1="38" y1="43" x2="62" y2="43" stroke="#78350f" stroke-width="1.5"/><line x1="38" y1="51" x2="55" y2="51" stroke="#78350f" stroke-width="1.5"/>
+                        </svg>
+                        <div class="absolute bottom-2 bg-amber-600 text-white font-bold text-xs px-2.5 py-0.5 rounded-full shadow">SELLO IV</div>
+                    </div>
+                    <h1 class="serif-title text-2xl sm:text-3xl font-black text-slate-900 tracking-wider">LOS 7 SELLOS</h1>
+                    <h2 class="serif-title text-lg sm:text-xl font-bold text-amber-700 tracking-widest mt-1">DEL APOCALIPSIS</h2>
+                    <p class="text-xs font-semibold text-slate-500 mt-2 tracking-wide">HNO. RAMÓN LUIS LÓPEZ</p>
+                    <div class="mt-3 bg-amber-50 border border-amber-200 rounded-lg px-6 py-1 text-center"><span class="text-[10px] font-bold text-amber-900 tracking-wider">TAREA #2 (VALOR 50 PUNTOS)</span></div>
+                </div>
+
+                <div class="mt-6 bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-700">
+                    <h3 class="font-bold text-slate-900 mb-1 flex items-center">📌 INSTRUCCIONES</h3>
+                    <ul class="list-disc list-inside space-y-1 text-slate-600">
+                        <li>Contesta de forma explicativa tu sello asignado en los recuadros blancos.</li>
+                        <li>Al terminar, presiona "ENVIAR MIS RESPUESTAS" para mandarlo directo al Profesor.</li>
+                    </ul>
+                </div>
+
+                <div class="mt-8">
+                    <div class="border-b-2 border-amber-500 pb-2 mb-4 flex justify-between items-end">
+                        <h4 id="sello4-title" class="serif-title text-sm sm:text-base font-bold text-slate-900 tracking-wide">CUARTO SELLO: EL CABALLO AMARILLO <span class="text-xs font-normal text-slate-500 block sm:inline sm:ml-2">(Apoc 6:7-8)</span></h4>
+                    </div>
+
+                    <div class="space-y-5 text-sm">
+                        <div>
+                            <label id="sello4-q1" class="block font-semibold text-slate-800 mb-1.5">1. ¿Cómo se llama el jinete de este caballo y quién le sigue de cerca en este escenario de juicio?</label>
+                            <textarea id="sello4-a1" class="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-700 focus:outline-none transition shadow-sm" rows="3" placeholder="Escribe tu respuesta explicativa aquí..."></textarea>
+                        </div>
+                        <div>
+                            <label id="sello4-q2" class="block font-semibold text-slate-800 mb-1.5">2. Explica con tus palabras qué representa el color "amarillo" en la simbología bíblica.</label>
+                            <textarea id="sello4-a2" class="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-700 focus:outline-none transition shadow-sm" rows="3" placeholder="Escribe tu respuesta explicativa aquí..."></textarea>
+                        </div>
+                        <div>
+                            <label id="sello4-q3" class="block font-semibold text-slate-800 mb-1.5">3. ¿Sobre qué fracción de la tierra se le dio potestad a este jinete y a través de qué medios ejecuta su juicio?</label>
+                            <textarea id="sello4-a3" class="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-700 focus:outline-none transition shadow-sm" rows="3" placeholder="Escribe tu respuesta explicativa aquí..."></textarea>
+                        </div>
+                        <div>
+                            <label id="sello4-q4" class="block font-semibold text-slate-800 mb-1.5">4. ¿Qué advertencia espiritual nos deja el saber que tanto la muerte como el Hades reclaman soberanía?</label>
+                            <textarea id="sello4-a4" class="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-700 focus:outline-none transition shadow-sm" rows="3" placeholder="Escribe tu respuesta explicativa aquí..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel de Envío Interactivo -->
+            <div class="no-screenshot mt-6 p-5 bg-slate-900 rounded-xl text-white shadow-xl border border-slate-700 text-center">
+                <h5 class="text-sm font-bold uppercase tracking-wider text-amber-400 mb-1">🚀 Envía tu Tarea al Profesor</h5>
+                <p class="text-xs text-slate-300 mb-4">Asegúrate de llenar todas las respuestas y presiona enviar.</p>
+                <button onclick="procesarEnvio(4, 'Heriberto')" class="w-full bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-bold py-3.5 px-4 rounded-xl text-sm transition shadow-lg flex justify-center items-center space-x-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                    <span>ENVIAR MIS RESPUESTAS</span>
+                </button>
+            </div>
+
+            <div class="mt-8 pt-4 border-t border-slate-200 flex items-center justify-between">
+                <div><p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Estudiante Asignado</p><p class="text-lg font-extrabold text-slate-950 tracking-wider serif-title">Heriberto</p></div>
+                <div class="text-[10px] text-slate-400 italic">Página 4 de 7</div>
+            </div>
+        </section>
+
+        <!-- ================= PÁGINA 5: QUINTO SELLO (JOSMARIE) ================= -->
+        <section id="page-5" class="print-page bg-white shadow-xl rounded-2xl border border-slate-200 p-6 sm:p-12 mb-12 relative flex flex-col justify-between min-h-[1050px]">
+            <div>
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-36 h-36 rounded-full border-4 border-slate-300 shadow-inner overflow-hidden mb-4 bg-slate-100 flex items-center justify-center relative">
+                        <svg class="w-full h-full p-4 text-slate-700" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="50" cy="50" r="45" stroke="#d97706" stroke-width="1.5"/><rect x="30" y="25" width="40" height="50" rx="3" fill="#fef3c7" stroke="#92400e" stroke-width="2"/><circle cx="50" cy="72" r="6" fill="#dc2626"/><path d="M35 24 L65 24 M40 24 L42 16 L58 16 L60 24" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/><path d="M46 16 L50 10 L54 16" fill="#ea580c"/><line x1="38" y1="35" x2="62" y2="35" stroke="#78350f" stroke-width="1.5"/><line x1="38" y1="43" x2="62" y2="43" stroke="#78350f" stroke-width="1.5"/><line x1="38" y1="51" x2="55" y2="51" stroke="#78350f" stroke-width="1.5"/>
+                        </svg>
+                        <div class="absolute bottom-2 bg-amber-600 text-white font-bold text-xs px-2.5 py-0.5 rounded-full shadow">SELLO V</div>
+                    </div>
+                    <h1 class="serif-title text-2xl sm:text-3xl font-black text-slate-900 tracking-wider">LOS 7 SELLOS</h1>
+                    <h2 class="serif-title text-lg sm:text-xl font-bold text-amber-700 tracking-widest mt-1">DEL APOCALIPSIS</h2>
+                    <p class="text-xs font-semibold text-slate-500 mt-2 tracking-wide">HNO. RAMÓN LUIS LÓPEZ</p>
+                    <div class="mt-3 bg-amber-50 border border-amber-200 rounded-lg px-6 py-1 text-center"><span class="text-[10px] font-bold text-amber-900 tracking-wider">TAREA #2 (VALOR 50 PUNTOS)</span></div>
+                </div>
+
+                <div class="mt-6 bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-700">
+                    <h3 class="font-bold text-slate-900 mb-1 flex items-center">📌 INSTRUCCIONES</h3>
+                    <ul class="list-disc list-inside space-y-1 text-slate-600">
+                        <li>Contesta de forma explicativa tu sello asignado en los recuadros blancos.</li>
+                        <li>Al terminar, presiona "ENVIAR MIS RESPUESTAS" para mandarlo directo al Profesor.</li>
+                    </ul>
+                </div>
+
+                <div class="mt-8">
+                    <div class="border-b-2 border-amber-500 pb-2 mb-4 flex justify-between items-end">
+                        <h4 id="sello5-title" class="serif-title text-sm sm:text-base font-bold text-slate-900 tracking-wide">QUINTO SELLO: LAS ALMAS BAJO EL ALTAR <span class="text-xs font-normal text-slate-500 block sm:inline sm:ml-2">(Apoc 6:9-11)</span></h4>
+                    </div>
+
+                    <div class="space-y-5 text-sm">
+                        <div>
+                            <label id="sello5-q1" class="block font-semibold text-slate-800 mb-1.5">1. ¿A quiénes ve Juan debajo del altar al abrirse el quinto sello y por qué causa fueron muertos?</label>
+                            <textarea id="sello5-a1" class="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-700 focus:outline-none transition shadow-sm" rows="3" placeholder="Escribe tu respuesta explicativa aquí..."></textarea>
+                        </div>
+                        <div>
+                            <label id="sello5-q2" class="block font-semibold text-slate-800 mb-1.5">2. ¿Cuál es el clamor en alta voz de estas almas y qué nos enseña sobre su sentido de la justicia?</label>
+                            <textarea id="sello5-a2" class="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-700 focus:outline-none transition shadow-sm" rows="3" placeholder="Escribe tu respuesta explicativa aquí..."></textarea>
+                        </div>
+                        <div>
+                            <label id="sello5-q3" class="block font-semibold text-slate-800 mb-1.5">3. ¿Qué vestiduras especiales se les entrega a estas almas y qué instrucción reciben sobre la espera?</label>
+                            <textarea id="sello5-a3" class="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-700 focus:outline-none transition shadow-sm" rows="3" placeholder="Escribe tu respuesta explicativa aquí..."></textarea>
+                        </div>
+                        <div>
+                            <label id="sello5-q4" class="block font-semibold text-slate-800 mb-1.5">4. ¿Qué nos enseña este pasaje sobre el estado intermedio de los creyentes fallecidos?</label>
+                            <textarea id="sello5-a4" class="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-700 focus:outline-none transition shadow-sm" rows="3" placeholder="Escribe tu respuesta explicativa aquí..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel de Envío Interactivo -->
+            <div class="no-screenshot mt-6 p-5 bg-slate-900 rounded-xl text-white shadow-xl border border-slate-700 text-center">
+                <h5 class="text-sm font-bold uppercase tracking-wider text-amber-400 mb-1">🚀 Envía tu Tarea al Profesor</h5>
+                <p class="text-xs text-slate-300 mb-4">Asegúrate de llenar todas las respuestas y presiona enviar.</p>
+                <button onclick="procesarEnvio(5, 'Josmarie')" class="w-full bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-bold py-3.5 px-4 rounded-xl text-sm transition shadow-lg flex justify-center items-center space-x-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                    <span>ENVIAR MIS RESPUESTAS</span>
+                </button>
+            </div>
+
+            <div class="mt-8 pt-4 border-t border-slate-200 flex items-center justify-between">
+                <div><p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Estudiante Asignado</p><p class="text-lg font-extrabold text-slate-950 tracking-wider serif-title">Josmarie</p></div>
+                <div class="text-[10px] text-slate-400 italic">Página 5 de 7</div>
+            </div>
+        </section>
+
+        <!-- ================= PÁGINA 6: SEXTO SELLO (MARIANA) ================= -->
+        <section id="page-6" class="print-page bg-white shadow-xl rounded-2xl border border-slate-200 p-6 sm:p-12 mb-12 relative flex flex-col justify-between min-h-[1050px]">
+            <div>
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-36 h-36 rounded-full border-4 border-slate-300 shadow-inner overflow-hidden mb-4 bg-slate-100 flex items-center justify-center relative">
+                        <svg class="w-full h-full p-4 text-slate-700" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="50" cy="50" r="45" stroke="#d97706" stroke-width="1.5"/><rect x="30" y="25" width="40" height="50" rx="3" fill="#fef3c7" stroke="#92400e" stroke-width="2"/><circle cx="50" cy="72" r="6" fill="#dc2626"/><circle cx="50" cy="18" r="6" fill="#dc2626"/><path d="M42 24 L46 16 L54 22 L58 14" stroke="#1e293b" stroke-width="1.5" stroke-linecap="round"/><line x1="38" y1="35" x2="62" y2="35" stroke="#78350f" stroke-width="1.5"/><line x1="38" y1="43" x2="62" y2="43" stroke="#78350f" stroke-width="1.5"/><line x1="38" y1="51" x2="55" y2="51" stroke="#78350f" stroke-width="1.5"/>
+                        </svg>
+                        <div class="absolute bottom-2 bg-amber-600 text-white font-bold text-xs px-2.5 py-0.5 rounded-full shadow">SELLO VI</div>
+                    </div>
+                    <h1 class="serif-title text-2xl sm:text-3xl font-black text-slate-900 tracking-wider">LOS 7 SELLOS</h1>
+                    <h2 class="serif-title text-lg sm:text-xl font-bold text-amber-700 tracking-widest mt-1">DEL APOCALIPSIS</h2>
+                    <p class="text-xs font-semibold text-slate-500 mt-2 tracking-wide">HNO. RAMÓN LUIS LÓPEZ</p>
+                    <div class="mt-3 bg-amber-50 border border-amber-200 rounded-lg px-6 py-1 text-center"><span class="text-[10px] font-bold text-amber-900 tracking-wider">TAREA #2 (VALOR 50 PUNTOS)</span></div>
+                </div>
+
+                <div class="mt-6 bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-700">
+                    <h3 class="font-bold text-slate-900 mb-1 flex items-center">📌 INSTRUCCIONES</h3>
+                    <ul class="list-disc list-inside space-y-1 text-slate-600">
+                        <li>Contesta de forma explicativa tu sello asignado en los recuadros blancos.</li>
+                        <li>Al terminar, presiona "ENVIAR MIS RESPUESTAS" para mandarlo directo al Profesor.</li>
+                    </ul>
+                </div>
+
+                <div class="mt-8">
+                    <div class="border-b-2 border-amber-500 pb-2 mb-4 flex justify-between items-end">
+                        <h4 id="sello6-title" class="serif-title text-sm sm:text-base font-bold text-slate-900 tracking-wide">SEXTO SELLO: EL GRAN TERREMOTO <span class="text-xs font-normal text-slate-500 block sm:inline sm:ml-2">(Apoc 6:12-17)</span></h4>
+                    </div>
+
+                    <div class="space-y-5 text-sm">
+                        <div>
+                            <label id="sello6-q1" class="block font-semibold text-slate-800 mb-1.5">1. Describe detalladamente los fenómenos naturales y cósmicos al abrirse el sexto sello.</label>
+                            <textarea id="sello6-a1" class="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-700 focus:outline-none transition shadow-sm" rows="3" placeholder="Escribe tu respuesta explicativa aquí..."></textarea>
+                        </div>
+                        <div>
+                            <label id="sello6-q2" class="block font-semibold text-slate-800 mb-1.5">2. ¿Cómo reaccionan los líderes mundiales y siervos ante estos sucesos? ¿Dónde se refugian?</label>
+                            <textarea id="sello6-a2" class="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-700 focus:outline-none transition shadow-sm" rows="3" placeholder="Escribe tu respuesta explicativa aquí..."></textarea>
+                        </div>
+                        <div>
+                            <label id="sello6-q3" class="block font-semibold text-slate-800 mb-1.5">3. Explica el trasfondo espiritual de la exclamación de terror: "Escondeos... de la ira del Cordero".</label>
+                            <textarea id="sello6-a3" class="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-700 focus:outline-none transition shadow-sm" rows="3" placeholder="Escribe tu respuesta explicativa aquí..."></textarea>
+                        </div>
+                        <div>
+                            <label id="sello6-q4" class="block font-semibold text-slate-800 mb-1.5">4. Analiza la pregunta: "...el gran día de su ira ha llegado; ¿y quién podrá sostenerse en pie?"</label>
+                            <textarea id="sello6-a4" class="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-700 focus:outline-none transition shadow-sm" rows="3" placeholder="Escribe tu respuesta explicativa aquí..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel de Envío Interactivo -->
+            <div class="no-screenshot mt-6 p-5 bg-slate-900 rounded-xl text-white shadow-xl border border-slate-700 text-center">
+                <h5 class="text-sm font-bold uppercase tracking-wider text-amber-400 mb-1">🚀 Envía tu Tarea al Profesor</h5>
+                <p class="text-xs text-slate-300 mb-4">Asegúrate de llenar todas las respuestas y presiona enviar.</p>
+                <button onclick="procesarEnvio(6, 'Mariana')" class="w-full bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-bold py-3.5 px-4 rounded-xl text-sm transition shadow-lg flex justify-center items-center space-x-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                    <span>ENVIAR MIS RESPUESTAS</span>
+                </button>
+            </div>
+
+            <div class="mt-8 pt-4 border-t border-slate-200 flex items-center justify-between">
+                <div><p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Estudiante Asignado</p><p class="text-lg font-extrabold text-slate-950 tracking-wider serif-title">Mariana</p></div>
+                <div class="text-[10px] text-slate-400 italic">Página 6 de 7</div>
+            </div>
+        </section>
+
+        <!-- ================= PÁGINA 7: SÉPTIMO SELLO (EILIANIE) ================= -->
+        <section id="page-7" class="print-page bg-white shadow-xl rounded-2xl border border-slate-200 p-6 sm:p-12 mb-12 relative flex flex-col justify-between min-h-[1050px]">
+            <div>
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-36 h-36 rounded-full border-4 border-slate-300 shadow-inner overflow-hidden mb-4 bg-slate-100 flex items-center justify-center relative">
+                        <svg class="w-full h-full p-4 text-slate-700" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="50" cy="50" r="45" stroke="#d97706" stroke-width="1.5"/><rect x="30" y="25" width="40" height="50" rx="3" fill="#fef3c7" stroke="#92400e" stroke-width="2"/><circle cx="50" cy="72" r="6" fill="#dc2626"/><path d="M50 12 L50 20 M42 22 L58 22 M44 22 C44 28 56 28 56 22" stroke="#d97706" stroke-width="2" stroke-linecap="round"/><line x1="38" y1="35" x2="62" y2="35" stroke="#78350f" stroke-width="1.5"/><line x1="38" y1="43" x2="62" y2="43" stroke="#78350f" stroke-width="1.5"/><line x1="38" y1="51" x2="55" y2="51" stroke="#78350f" stroke-width="1.5"/>
+                        </svg>
+                        <div class="absolute bottom-2 bg-amber-600 text-white font-bold text-xs px-2.5 py-0.5 rounded-full shadow">SELLO VII</div>
+                    </div>
+                    <h1 class="serif-title text-2xl sm:text-3xl font-black text-slate-900 tracking-wider">LOS 7 SELLOS</h1>
+                    <h2 class="serif-title text-lg sm:text-xl font-bold text-amber-700 tracking-widest mt-1">DEL APOCALIPSIS</h2>
+                    <p class="text-xs font-semibold text-slate-500 mt-2 tracking-wide">HNO. RAMÓN LUIS LÓPEZ</p>
+                    <div class="mt-3 bg-amber-50 border border-amber-200 rounded-lg px-6 py-1 text-center"><span class="text-[10px] font-bold text-amber-900 tracking-wider">TAREA #2 (VALOR 50 PUNTOS)</span></div>
+                </div>
+
+                <div class="mt-6 bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-700">
+                    <h3 class="font-bold text-slate-900 mb-1 flex items-center">📌 INSTRUCCIONES</h3>
+                    <ul class="list-disc list-inside space-y-1 text-slate-600">
+                        <li>Contesta de forma explicativa tu sello asignado en los recuadros blancos.</li>
+                        <li>Al terminar, presiona "ENVIAR MIS RESPUESTAS" para mandarlo directo al Profesor.</li>
+                    </ul>
+                </div>
+
+                <div class="mt-8">
+                    <div class="border-b-2 border-amber-500 pb-2 mb-4 flex justify-between items-end">
+                        <h4 id="sello7-title" class="serif-title text-sm sm:text-base font-bold text-slate-900 tracking-wide">SÉPTIMO SELLO: SILENCIO CELESTIAL <span class="text-xs font-normal text-slate-500 block sm:inline sm:ml-2">(Apoc 8:1-5)</span></h4>
+                    </div>
+
+                    <div class="space-y-5 text-sm">
+                        <div>
+                            <label id="sello7-q1" class="block font-semibold text-slate-800 mb-1.5">1. ¿Qué ocurre en el cielo cuando el Cordero abre el séptimo sello y cuánto dura este silencio?</label>
+                            <textarea id="sello7-a1" class="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-700 focus:outline-none transition shadow-sm" rows="3" placeholder="Escribe tu respuesta explicativa aquí..."></textarea>
+                        </div>
+                        <div>
+                            <label id="sello7-q2" class="block font-semibold text-slate-800 mb-1.5">2. ¿Qué se les entrega a los siete ángeles que están de pie delante de Dios al abrirse este misterioso sello?</label>
+                            <textarea id="sello7-a2" class="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-700 focus:outline-none transition shadow-sm" rows="3" placeholder="Escribe tu respuesta explicativa aquí..."></textarea>
+                        </div>
+                        <div>
+                            <label id="sello7-q3" class="block font-semibold text-slate-800 mb-1.5">3. Describe la labor del ángel del incensario de oro y su relación con "las oraciones de los santos".</label>
+                            <textarea id="sello7-a3" class="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-700 focus:outline-none transition shadow-sm" rows="3" placeholder="Escribe tu respuesta explicativa aquí..."></textarea>
+                        </div>
+                        <div>
+                            <label id="sello7-q4" class="block font-semibold text-slate-800 mb-1.5">4. ¿Qué sucede sobre la tierra cuando el ángel llena el incensario con fuego del altar y lo arroja?</label>
+                            <textarea id="sello7-a4" class="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-700 focus:outline-none transition shadow-sm" rows="3" placeholder="Escribe tu respuesta explicativa aquí..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel de Envío Interactivo -->
+            <div class="no-screenshot mt-6 p-5 bg-slate-900 rounded-xl text-white shadow-xl border border-slate-700 text-center">
+                <h5 class="text-sm font-bold uppercase tracking-wider text-amber-400 mb-1">🚀 Envía tu Tarea al Profesor</h5>
+                <p class="text-xs text-slate-300 mb-4">Asegúrate de llenar todas las respuestas y presiona enviar.</p>
+                <button onclick="procesarEnvio(7, 'Eilianie')" class="w-full bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-bold py-3.5 px-4 rounded-xl text-sm transition shadow-lg flex justify-center items-center space-x-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                    <span>ENVIAR MIS RESPUESTAS</span>
+                </button>
+            </div>
+
+            <div class="mt-8 pt-4 border-t border-slate-200 flex items-center justify-between">
+                <div><p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Estudiante Asignado</p><p class="text-lg font-extrabold text-slate-950 tracking-wider serif-title">Eilianie</p></div>
+                <div class="text-[10px] text-slate-400 italic">Página 7 de 7</div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL DE ÉXITO DE ENVÍO -->
+    <div id="success-modal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 text-center shadow-2xl border border-emerald-200 relative">
+            <div class="w-16 h-16 mx-auto bg-emerald-100 rounded-full flex items-center justify-center mb-4">
+                <span class="text-3xl">✅</span>
+            </div>
+            <h4 class="font-extrabold text-slate-900 text-xl mb-2">¡Respuestas Procesadas!</h4>
+            <p class="text-sm text-slate-600 mb-6">Tus respuestas están listas para ser enviadas al correo <strong class="text-slate-800">ramonluislpi@gmail.com</strong>.<br><br>Elige la opción que mejor te funcione:</p>
+            
+            <div class="flex flex-col gap-3">
+                <button id="btn-open-mail" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-4 rounded-xl text-sm transition shadow-lg flex justify-center space-x-2">
+                    <span>📱 Enviar por App de Correo (Móvil)</span>
+                </button>
+                <a id="btn-open-gmail" target="_blank" href="#" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-3 px-4 rounded-xl text-sm transition shadow-lg text-center flex justify-center space-x-2">
+                    <span>📧 Enviar por Gmail Web (Recomendado)</span>
+                </a>
+                <button onclick="copiarRespuestasManual()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-bold py-3 px-4 rounded-xl text-sm transition shadow flex justify-center space-x-2">
+                    <span>📋 Copiar texto para WhatsApp</span>
+                </button>
+                <button onclick="cerrarModales()" class="mt-2 text-slate-400 hover:text-slate-600 text-xs font-semibold underline">
+                    Volver a la hoja de trabajo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE ALERTA -->
+    <div id="alert-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden no-print">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl border border-red-200">
+            <span class="text-4xl mb-3 block">⚠️</span>
+            <h4 class="font-extrabold text-slate-900 text-lg mb-2">Faltan Respuestas</h4>
+            <p class="text-sm text-slate-600 mb-6">Por favor, escribe una respuesta en las 4 preguntas antes de enviar.</p>
+            <button onclick="cerrarModales()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition">
+                Entendido
+            </button>
+        </div>
+    </div>
+
+    <!-- NOTIFICACIÓN TIPO TOAST -->
+    <div id="toast-notif" class="fixed bottom-6 right-6 bg-emerald-600 text-white px-5 py-4 rounded-xl shadow-2xl flex flex-col space-y-1 text-sm transform translate-y-32 opacity-0 transition-all duration-300 no-print z-[100] max-w-sm">
+        <div class="flex items-center space-x-2 font-bold">
+            <span class="text-xl">✅</span>
+            <span id="toast-title">¡Éxito!</span>
+        </div>
+        <span id="toast-msg" class="text-emerald-50 leading-tight">Acción completada.</span>
+    </div>
+
+    <!-- Pie de página general del sitio (No se imprime) -->
+    <footer class="bg-slate-900 text-slate-400 py-6 text-center text-xs border-t border-slate-800 no-print">
+        <p>&copy; 2026 Módulo de Apocalipsis - Todos los derechos reservados.</p>
+        <p class="mt-1">Diseñado para la clase de Teología Bíblica.</p>
+    </footer>
+
+    <!-- Scripts de interactividad y generación de formularios -->
+    <script>
+        let lastBodyText = ""; // Guarda el texto para copiado manual
+
+        function filterPage(pageNum) {
+            // Ocultar pantalla de bienvenida
+            document.getElementById('welcome-screen').style.display = 'none';
+
+            for (let i = 1; i <= 7; i++) {
+                document.getElementById('page-' + i).style.display = 'none';
+            }
+            document.getElementById('page-' + pageNum).style.display = 'flex';
+            
+            const tabs = document.querySelectorAll('.tab-btn');
+            tabs.forEach((tab, index) => {
+                if (index === pageNum - 1) {
+                    tab.classList.remove('bg-slate-700', 'text-slate-300');
+                    tab.classList.add('bg-amber-500', 'text-slate-950');
+                } else {
+                    tab.classList.remove('bg-amber-500', 'text-slate-950');
+                    tab.classList.add('bg-slate-700', 'text-slate-300');
+                }
+            });
+        }
+
+        function showToastInfo(title, msg) {
+            const toast = document.getElementById('toast-notif');
+            document.getElementById('toast-title').innerText = title;
+            document.getElementById('toast-msg').innerText = msg;
+            toast.classList.remove('translate-y-32', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-32', 'opacity-0');
+            }, 8000);
+        }
+
+        // COMPARTIR APP A ALUMNOS (SOLUCIÓN DEL ERROR 404)
+        function compartirApp() {
+            // El enlace actual del editor causa Error 404 a los de afuera.
+            // Para solucionarlo, el profesor debe subir este HTML a internet (ej. Tiiny.host)
+            
+            const msg = `📖 *TAREA #2: LOS 7 SELLOS*\n\nHola clase, aquí está la aplicación oficial para completar su asignación.\n\n1️⃣ Entra al enlace desde tu celular o PC.\n2️⃣ Selecciona tu nombre en el menú de arriba.\n3️⃣ Escribe tus respuestas directamente en los recuadros blancos.\n4️⃣ Presiona el botón verde "ENVIAR MIS RESPUESTAS" al final de tu hoja.\n\n🔗 *Entra aquí:* [⚠️ PROFESOR: PEGA AQUÍ TU ENLACE PÚBLICO DE LA PÁGINA ⚠️]`;
+            
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = msg;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextArea);
+            
+            // Explicación de cómo evitar el error 404
+            alert("¡Mensaje Copiado!\n\nNOTA IMPORTANTE SOBRE EL ERROR 404:\nPara que los alumnos puedan abrir la página, debes alojar (subir) este archivo HTML a internet. Te recomiendo ir a 'tiiny.host' o 'netlify.com/drop', arrastrar este archivo allí gratis, y ellos te darán un enlace real. Pega ese enlace en tu mensaje de WhatsApp.");
+        }
+
+        // PROCESAR Y ENVIAR RESPUESTAS (PARA EL ALUMNO)
+        function procesarEnvio(selloId, studentName) {
+            let allAnswered = true;
+            let titleEl = document.getElementById(`sello${selloId}-title`);
+            let titleText = titleEl ? titleEl.innerText : `Sello ${selloId}`;
+            titleText = titleText.split('(')[0].trim();
+
+            let bodyText = `Saludos Hermano Ramón,\n\nAquí envío mi asignación completada directamente desde la aplicación web.\n\n👤 Estudiante: ${studentName}\n🛡️ Tema: ${titleText}\n\n-----------------------------------\n\n`;
+
+            for (let i = 1; i <= 4; i++) {
+                const qEl = document.getElementById(`sello${selloId}-q${i}`);
+                const aEl = document.getElementById(`sello${selloId}-a${i}`);
+                
+                if (qEl && aEl) {
+                    const question = qEl.innerText;
+                    const answer = aEl.value.trim();
+                    
+                    if (answer === '') {
+                        allAnswered = false;
+                    }
+                    
+                    bodyText += `❓ ${question}\n✅ Respuesta: ${answer || '[Dejada en blanco]'}\n\n`;
+                }
+            }
+
+            if (!allAnswered) {
+                document.getElementById('alert-modal').classList.remove('hidden');
+                return;
+            }
+
+            lastBodyText = bodyText;
+
+            // PREPARAR ENLACES DE CORREO DIRIGIDOS A TI
+            const emailDestino = "ramonluislpi@gmail.com";
+            const subject = encodeURIComponent(`Tarea #2 Apocalipsis - ${studentName}`);
+            const body = encodeURIComponent(bodyText);
+            
+            // 1. Enlace nativo (App de celular)
+            const mailtoLink = `mailto:${emailDestino}?subject=${subject}&body=${body}`;
+            document.getElementById('btn-open-mail').onclick = function() {
+                window.location.href = mailtoLink;
+            };
+
+            // 2. Enlace Gmail Web (Computadoras y quien prefiera navegador)
+            const gmailWebLink = `https://mail.google.com/mail/?view=cm&fs=1&to=${emailDestino}&su=${subject}&body=${body}`;
+            document.getElementById('btn-open-gmail').href = gmailWebLink;
+
+            // Mostrar modal de éxito
+            document.getElementById('success-modal').classList.remove('hidden');
+        }
+
+        // FUNCION DE RESPALDO SI EL CORREO DEL ESTUDIANTE FALLA
+        function copiarRespuestasManual() {
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = lastBodyText;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextArea);
+            
+            cerrarModales();
+            showToastInfo("¡Respuestas Copiadas!", "Tus respuestas han sido copiadas. Abre WhatsApp, dale a 'Pegar' y envíaselas a tu profesor.");
+        }
+
+        function cerrarModales() {
+            document.getElementById('success-modal').classList.add('hidden');
+            document.getElementById('alert-modal').classList.add('hidden');
+        }
+
+        window.onload = function() {
+            // Ocultar todas las páginas al inicio
+            for (let i = 1; i <= 7; i++) {
+                document.getElementById('page-' + i).style.display = 'none';
+            }
+            // Mostrar bienvenida
+            document.getElementById('welcome-screen').style.display = 'flex';
+        };
+    </script>
+</body>
+</html>
